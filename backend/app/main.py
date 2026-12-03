@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.exceptions import AppException
+from app.core.database import init_mongodb, close_mongodb, mongodb_lifespan
 from app.integrations.ollama.client import OllamaClient
 from app.api.routes import health, chat
 
@@ -37,6 +38,9 @@ async def lifespan(app: FastAPI):
     logger.info("Ollama URL: %s", settings.ollama_api_url)
     logger.info("Default model: %s", settings.ollama_default_model)
 
+    # Initialize MongoDB
+    await init_mongodb()
+
     _ollama_client = OllamaClient()
     await _ollama_client.__aenter__()
 
@@ -57,6 +61,9 @@ async def lifespan(app: FastAPI):
     if _ollama_client:
         await _ollama_client.__aexit__(None, None, None)
         _ollama_client = None
+
+    # Close MongoDB
+    await close_mongodb()
 
 
 def get_ollama_client() -> OllamaClient:

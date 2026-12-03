@@ -29,6 +29,14 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: int = 120
     ollama_max_retries: int = 3
 
+    # MongoDB
+    mongodb_uri: str = "mongodb://localhost:27017"
+    mongodb_database: str = "universal_lms_ai"
+    mongodb_max_pool_size: int = 10
+    mongodb_min_pool_size: int = 1
+    mongodb_connect_timeout_ms: int = 5000
+    mongodb_server_selection_timeout_ms: int = 5000
+
     # System Prompt
     default_system_prompt: str = (
         "You are a helpful AI assistant for educational purposes. "

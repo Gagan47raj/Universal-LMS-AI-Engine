@@ -3,6 +3,7 @@ Health check API routes.
 """
 from fastapi import APIRouter, Depends
 from app.core.config import settings
+from app.core.database import health_check_mongodb
 from app.schemas.chat import HealthResponse, LLMHealthResponse
 from app.services.ai_service import AIService
 from app.integrations.ollama.client import OllamaClient
@@ -51,3 +52,16 @@ async def llm_health_check(
     """
     result = await ai_service.check_llm_health()
     return LLMHealthResponse(**result)
+
+
+@router.get(
+    "/mongodb",
+    summary="MongoDB health check",
+    description="Checks MongoDB connectivity",
+)
+async def mongodb_health_check():
+    """
+    MongoDB health check.
+    Verifies database connectivity.
+    """
+    return await health_check_mongodb()

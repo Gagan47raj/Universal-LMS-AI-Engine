@@ -2,7 +2,7 @@
 Pydantic schemas for chat API requests and responses.
 """
 from pydantic import BaseModel, Field, field_validator
-from typing import Literal
+from typing import Literal, Optional
 
 
 class ChatRequest(BaseModel):
@@ -32,6 +32,11 @@ class ChatRequest(BaseModel):
         description="Optional system prompt override",
         examples=["You are a coding tutor."],
     )
+    conversation_id: str | None = Field(
+        default=None,
+        description="Optional conversation ID for persistence",
+        examples=["conv_abc123"],
+    )
 
     @field_validator("message")
     @classmethod
@@ -51,6 +56,10 @@ class ChatResponse(BaseModel):
         default=None,
         description="Token usage statistics if available",
         examples=[{"prompt_tokens": 50, "completion_tokens": 120, "total_tokens": 170}],
+    )
+    conversation_id: str | None = Field(
+        default=None,
+        description="Conversation ID if persisted",
     )
 
 

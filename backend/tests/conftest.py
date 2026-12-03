@@ -2,10 +2,13 @@
 Pytest configuration and fixtures.
 """
 import pytest
+import pytest_asyncio
 from unittest.mock import AsyncMock, MagicMock
 from httpx import AsyncClient, ASGITransport
 from app.main import create_app
 from app.integrations.ollama.client import OllamaClient
+from app.core.database import init_mongodb, close_mongodb, get_database, _mongo_client, _database
+from app.core.config import settings
 
 
 @pytest.fixture(scope="session")
@@ -14,8 +17,23 @@ def app():
     return create_app()
 
 
+@pytest_asyncio.fixture(scope="function", autouse=True)
+async def mongodb_setup():
+    """Initialize MongoDB for each test function with a test database."""
+    # Override settings for test database
+    original_db = settings.mongodb_database
+    settings.mongodb_database = f"{original_db}_test"
+
+    # Initialize MongoDB
+    await init_mongodb()
+    yield
+    # Cleanup
+    await close_mongodb()
+    settings.mongodb_database = original_db
+
+
 @pytest.fixture
-async def async_client(app):
+async def async_client(app, mongodb_setup):
     """Async HTTP client for testing."""
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
